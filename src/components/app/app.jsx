@@ -1,29 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 
 import { AppHeader } from '@components/app-header/app-header';
 import { BurgerConstructor } from '@components/burger-constructor/burger-constructor';
 import { BurgerIngredients } from '@components/burger-ingredients/burger-ingredients';
-import { getIngredients } from '@utils/api';
+
+import {
+  selectIngredients,
+  selectIngredientsError,
+} from '../../services/ingredients/slice.js';
+import { fetchIngredients } from '../../services/ingredients/thunk.js';
 
 import styles from './app.module.css';
 
 export const App = () => {
-  const [ingredients, setIngredients] = useState([]);
-  const [error, setError] = useState(null);
+  const dispatch = useDispatch();
+  const ingredients = useSelector(selectIngredients);
+  const error = useSelector(selectIngredientsError);
 
   useEffect(() => {
-    const controller = new AbortController();
-
-    getIngredients(controller.signal)
-      .then((data) => setIngredients(data))
-      .catch((error) => {
-        if (!controller.signal.aborted) {
-          setError(error.message);
-        }
-      });
-
-    return () => controller.abort();
-  }, []);
+    dispatch(fetchIngredients());
+  }, [dispatch]);
 
   return (
     <div className={styles.app}>
