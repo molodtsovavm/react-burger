@@ -34,7 +34,7 @@ export const App = () => {
         ) : (
           <>
             <BurgerIngredients ingredients={ingredients} />
-            <BurgerConstructor ingredients={ingredients} />
+            <BurgerConstructor />
           </>
         )}
       </main>

@@ -1,5 +1,6 @@
 import { Counter, CurrencyIcon, Tab } from '@krgaa/react-developer-burger-ui-components';
 import { useState, useRef } from 'react';
+import { useDrag } from 'react-dnd';
 import { useDispatch, useSelector } from 'react-redux';
 
 import {
@@ -10,6 +11,19 @@ import { IngredientDetails } from '../ingredient-details/ingredient-details.jsx'
 import Modal from '../modal/modal.jsx';
 
 import styles from './burger-ingredients.module.css';
+
+function DraggableIngredient({ ingredient, children }) {
+  const [, dragRef] = useDrag({
+    type: 'burger-ingredient',
+    item: { ingredient },
+  });
+
+  return (
+    <li ref={dragRef} className={styles.card}>
+      {children}
+    </li>
+  );
+}
 
 export const BurgerIngredients = ({ ingredients }) => {
   console.log(ingredients);
@@ -111,7 +125,7 @@ export const BurgerIngredients = ({ ingredients }) => {
             </h2>
             <ul className={`${styles.cards} mt-6 mb-10 pr-4 pl-4`}>
               {ingredientsByType[type].map((ingredient) => (
-                <li key={ingredient._id} className={styles.card}>
+                <DraggableIngredient key={ingredient._id} ingredient={ingredient}>
                   <Counter count={1} size="default" />
                   <button
                     type="button"
@@ -127,7 +141,7 @@ export const BurgerIngredients = ({ ingredients }) => {
                     </div>
                     <p className="text text_type_main-default">{ingredient.name}</p>
                   </button>
-                </li>
+                </DraggableIngredient>
               ))}
             </ul>
           </section>
