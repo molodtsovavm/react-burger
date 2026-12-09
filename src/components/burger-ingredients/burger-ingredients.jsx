@@ -3,6 +3,7 @@ import { useState, useRef } from 'react';
 import { useDrag } from 'react-dnd';
 import { useDispatch, useSelector } from 'react-redux';
 
+import { selectIngredientCounts } from '../../services/burger-constructor/slice.js';
 import {
   selectSelectedIngredient,
   setSelectedIngredient,
@@ -80,6 +81,8 @@ export const BurgerIngredients = ({ ingredients }) => {
     }
   }
 
+  const ingredientCounts = useSelector(selectIngredientCounts);
+
   return (
     <section className={styles.burger_ingredients}>
       <nav>
@@ -126,7 +129,9 @@ export const BurgerIngredients = ({ ingredients }) => {
             <ul className={`${styles.cards} mt-6 mb-10 pr-4 pl-4`}>
               {ingredientsByType[type].map((ingredient) => (
                 <DraggableIngredient key={ingredient._id} ingredient={ingredient}>
-                  <Counter count={1} size="default" />
+                  {ingredientCounts[ingredient._id] > 0 && (
+                    <Counter count={ingredientCounts[ingredient._id]} size="default" />
+                  )}
                   <button
                     type="button"
                     className={styles.card_button}

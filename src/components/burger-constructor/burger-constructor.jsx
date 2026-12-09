@@ -4,15 +4,17 @@ import {
   CurrencyIcon,
   DragIcon,
 } from '@krgaa/react-developer-burger-ui-components';
-import { useDrop } from 'react-dnd';
+import { useDrop, useDrag } from 'react-dnd';
 import { useDispatch, useSelector } from 'react-redux';
 
 import {
   addBun,
   addIngredients,
   removeIngredient,
+  dragIngredient,
   selectBun,
   selectBurgerIngredients,
+  selectTotalPrice,
 } from '../../services/burger-constructor/slice.js';
 import {
   clearOrder,
@@ -26,12 +28,46 @@ import { OrderDetails } from '../order-details/order-details.jsx';
 
 import styles from './burger-constructor.module.css';
 
+function DraggableIngredient({ ingredient }) {
+  const dispatch = useDispatch();
+
+  const [, dragRef] = useDrag({
+    type: 'constructor-ingredient',
+    item: { key: ingredient.key },
+  });
+
+  const [, dropRef] = useDrop({
+    accept: 'constructor-ingredient',
+    drop(item) {
+      dispatch(
+        dragIngredient({
+          draggedKey: item.key,
+          targetKey: ingredient.key,
+        })
+      );
+    },
+  });
+
+  return (
+    <li ref={dropRef} className={styles.order_row}>
+      <span ref={dragRef}>
+        <DragIcon type="primary" />
+      </span>
+
+      <ConstructorElement
+        text={ingredient.name}
+        price={ingredient.price}
+        thumbnail={ingredient.image_mobile}
+        handleClose={() => dispatch(removeIngredient(ingredient.key))}
+      />
+    </li>
+  );
+}
+
 export const BurgerConstructor = () => {
   const bun = useSelector(selectBun);
   const ingredients = useSelector(selectBurgerIngredients);
-  const totalPrice =
-    (bun?.price ?? 0) * 2 +
-    ingredients.reduce((sum, ingredient) => sum + ingredient.price, 0);
+  const totalPrice = useSelector(selectTotalPrice);
 
   const dispatch = useDispatch();
   const order = useSelector(selectOrder);
@@ -49,7 +85,7 @@ export const BurgerConstructor = () => {
     },
     collect: (monitor) => ({
       isHover: monitor.isOver(),
-      draggedType: monitor.getItem()?.ingredient.type,
+      draggedType: monitor.getItem()?.ingredient?.type,
     }),
   });
 
@@ -102,15 +138,7 @@ export const BurgerConstructor = () => {
         )}
 
         {ingredients.map((ingredient) => (
-          <li key={ingredient.key} className={styles.order_row}>
-            <DragIcon type="primary" />
-            <ConstructorElement
-              text={ingredient.name}
-              price={ingredient.price}
-              thumbnail={ingredient.image_mobile}
-              handleClose={() => dispatch(removeIngredient(ingredient.key))}
-            />
-          </li>
+          <DraggableIngredient key={ingredient.key} ingredient={ingredient} />
         ))}
       </ul>
 

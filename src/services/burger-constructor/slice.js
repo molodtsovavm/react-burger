@@ -1,4 +1,4 @@
-import { createSlice, nanoid } from '@reduxjs/toolkit';
+import { createSelector, createSlice, nanoid } from '@reduxjs/toolkit';
 
 export const burgerConstructorSlice = createSlice({
   name: 'burgerConstructor',
@@ -30,13 +30,68 @@ export const burgerConstructorSlice = createSlice({
         (ingredient) => ingredient.key !== key
       );
     },
+    dragIngredient: (state, action) => {
+      const { draggedKey, targetKey } = action.payload;
+
+      const fromIndex = state.ingredients.findIndex(
+        (ingredient) => ingredient.key === draggedKey
+      );
+      const toIndex = state.ingredients.findIndex(
+        (ingredient) => ingredient.key === targetKey
+      );
+
+      if (fromIndex === -1 || toIndex === -1 || fromIndex === toIndex) {
+        return;
+      }
+
+      const [draggedIngredient] = state.ingredients.splice(fromIndex, 1);
+      state.ingredients.splice(toIndex, 0, draggedIngredient);
+    },
   },
   selectors: {
     selectBun: (state) => state.bun,
     selectBurgerIngredients: (state) => state.ingredients,
+    selectIngredientCounts: createSelector(
+      [(state) => state.bun, (state) => state.ingredients],
+      (bun, ingredients) => {
+        const counts = {};
+
+        for (const ingredient of ingredients) {
+          const id = ingredient._id;
+          counts[id] = (counts[id] ?? 0) + 1;
+        }
+
+        if (bun) {
+          counts[bun._id] = 2;
+        }
+
+        return counts;
+      }
+    ),
+    selectTotalPrice: createSelector(
+      [(state) => state.bun, (state) => state.ingredients],
+      (bun, ingredients) => {
+        let totalPrice = 0;
+
+        if (bun) {
+          totalPrice = bun.price * 2;
+        }
+
+        for (const ingredient of ingredients) {
+          totalPrice += ingredient.price;
+        }
+
+        return totalPrice;
+      }
+    ),
   },
 });
 
-export const { addBun, addIngredients, removeIngredient } =
+export const { addBun, addIngredients, removeIngredient, dragIngredient } =
   burgerConstructorSlice.actions;
-export const { selectBun, selectBurgerIngredients } = burgerConstructorSlice.selectors;
+export const {
+  selectBun,
+  selectBurgerIngredients,
+  selectIngredientCounts,
+  selectTotalPrice,
+} = burgerConstructorSlice.selectors;
