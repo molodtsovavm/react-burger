@@ -4,6 +4,7 @@ import { useDrag } from 'react-dnd';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { selectIngredientCounts } from '../../services/burger-constructor/slice.js';
+import { selectIngredients } from '../../services/ingredients/slice.js';
 import {
   selectSelectedIngredient,
   setSelectedIngredient,
@@ -26,8 +27,8 @@ function DraggableIngredient({ ingredient, children }) {
   );
 }
 
-export const BurgerIngredients = ({ ingredients }) => {
-  console.log(ingredients);
+export const BurgerIngredients = () => {
+  const ingredients = useSelector(selectIngredients);
 
   const categories = [
     { type: 'bun', title: 'Булки' },
