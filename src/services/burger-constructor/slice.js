@@ -47,6 +47,10 @@ export const burgerConstructorSlice = createSlice({
       const [draggedIngredient] = state.ingredients.splice(fromIndex, 1);
       state.ingredients.splice(toIndex, 0, draggedIngredient);
     },
+    clearConstructor: (state) => {
+      state.bun = null;
+      state.ingredients = [];
+    },
   },
   selectors: {
     selectBun: (state) => state.bun,
@@ -87,8 +91,13 @@ export const burgerConstructorSlice = createSlice({
   },
 });
 
-export const { addBun, addIngredients, removeIngredient, dragIngredient } =
-  burgerConstructorSlice.actions;
+export const {
+  addBun,
+  addIngredients,
+  removeIngredient,
+  dragIngredient,
+  clearConstructor,
+} = burgerConstructorSlice.actions;
 export const {
   selectBun,
   selectBurgerIngredients,

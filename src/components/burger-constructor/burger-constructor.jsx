@@ -12,6 +12,7 @@ import {
   addIngredients,
   removeIngredient,
   dragIngredient,
+  clearConstructor,
   selectBun,
   selectBurgerIngredients,
   selectTotalPrice,
@@ -180,7 +181,12 @@ export const BurgerConstructor = () => {
       {error && <p role="alert">{error}</p>}
 
       {order && (
-        <Modal onClose={() => dispatch(clearOrder())}>
+        <Modal
+          onClose={() => {
+            dispatch(clearOrder());
+            dispatch(clearConstructor());
+          }}
+        >
           <OrderDetails orderNumber={order.number} />
         </Modal>
       )}
