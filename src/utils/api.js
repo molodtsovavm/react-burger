@@ -1,14 +1,22 @@
-import { API_DOMAIN } from './const';
+import { request } from './request.js';
 
-export async function getIngredients(signal) {
-  const response = await fetch(`${API_DOMAIN}/api/ingredients`, {
-    signal,
+export async function getIngredients() {
+  const result = await request('/api/ingredients');
+  return result.data;
+}
+
+export async function createOrder(ingredientIds) {
+  const result = await request('/api/orders', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ ingredients: ingredientIds }),
   });
 
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
+  if (!result.success) {
+    throw new Error(result.message || 'Не удалось оформить заказ');
   }
 
-  const result = await response.json();
-  return result.data;
+  return result.order;
 }
