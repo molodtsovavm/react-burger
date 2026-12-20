@@ -1,39 +1,53 @@
 import { useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 
 import { AppHeader } from '@components/app-header/app-header';
-import { BurgerConstructor } from '@components/burger-constructor/burger-constructor';
-import { BurgerIngredients } from '@components/burger-ingredients/burger-ingredients';
 
-import { selectIngredientsError } from '../../services/ingredients/slice.js';
+import Home from '../../pages/home/home';
+import { IngredientPage } from '../../pages/ingredient-page/ingredient-page.jsx';
 import { fetchIngredients } from '../../services/ingredients/thunk.js';
+import { IngredientDetails } from '../ingredient-details/ingredient-details.jsx';
+import Modal from '../modal/modal.jsx';
 
 import styles from './app.module.css';
 
 export const App = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const backgroundLocation = location.state?.backgroundLocation;
+
   const dispatch = useDispatch();
-  const error = useSelector(selectIngredientsError);
 
   useEffect(() => {
     dispatch(fetchIngredients());
   }, [dispatch]);
 
+  function onDismiss() {
+    navigate(-1);
+  }
+
   return (
     <div className={styles.app}>
       <AppHeader />
-      <h1 className={`${styles.title} text text_type_main-large mt-10 mb-5 pl-5`}>
-        Соберите бургер
-      </h1>
-      <main className={`${styles.main} pl-5 pr-10`}>
-        {error ? (
-          <p role="alert">{error}</p>
-        ) : (
-          <>
-            <BurgerIngredients />
-            <BurgerConstructor />
-          </>
-        )}
-      </main>
+      <Routes location={backgroundLocation || location}>
+        <Route path="/" element={<Home />} />
+
+        <Route path="/ingredients/:id" element={<IngredientPage />} />
+      </Routes>
+
+      {backgroundLocation && (
+        <Routes>
+          <Route
+            path="/ingredients/:id"
+            element={
+              <Modal title="Детали ингредиента" onClose={onDismiss}>
+                <IngredientDetails />
+              </Modal>
+            }
+          />
+        </Routes>
+      )}
     </div>
   );
 };
