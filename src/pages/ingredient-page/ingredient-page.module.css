@@ -4,5 +4,6 @@
   align-items: center;
   width: 100%;
   max-width: 720px;
-  margin: 120px auto 0;
+  margin-right: auto;
+  margin-left: auto;
 }
