@@ -1,14 +1,40 @@
 import { Button, EmailInput } from '@krgaa/react-developer-burger-ui-components';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+
+import { forgotPassword } from '../../utils/api.js';
+import { PASSWORD_RESET_FLAG } from '../../utils/const.js';
 
 import styles from '../auth.module.css';
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
+  const navigate = useNavigate();
 
-  function handleSubmit(event) {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  async function handleSubmit(event) {
     event.preventDefault();
+    setLoading(true);
+    setError(null);
+    localStorage.removeItem(PASSWORD_RESET_FLAG);
+
+    try {
+      const result = await forgotPassword(email);
+
+      if (!result.success) {
+        throw new Error(result.message || 'Не удалось восстановить пароль');
+      }
+
+      localStorage.setItem(PASSWORD_RESET_FLAG, 'true');
+
+      navigate('/reset-password');
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -24,12 +50,14 @@ export function ForgotPasswordPage() {
             onChange={(event) => setEmail(event.target.value)}
           />
 
-          <Button htmlType="submit" type="primary" size="medium">
-            Восстановить
+          <Button htmlType="submit" type="primary" size="medium" disabled={loading}>
+            {loading ? 'Отправляем...' : 'Восстановить'}
           </Button>
+
+          {error && <p role="alert">{error}</p>}
         </form>
 
-        <div className={styles.links}>
+        <div className={`${styles.links} mt-20`}>
           <p className="text text_type_main-default text_color_inactive">
             Вспомнили пароль?
             <Link to="/login" className={`${styles.link} ml-2`}>

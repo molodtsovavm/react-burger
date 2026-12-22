@@ -1,11 +1,17 @@
 import { API_DOMAIN } from './const';
 
-function checkResponse(response) {
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
+async function checkResponse(response) {
+  const result = await response.json();
+
+  if (!response.ok || result.success === false) {
+    const error = new Error(result.message || `HTTP ${response.status}`);
+
+    error.statusCode = response.status;
+
+    throw error;
   }
 
-  return response.json();
+  return result;
 }
 
 export function request(url, options) {

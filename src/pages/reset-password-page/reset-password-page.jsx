@@ -4,7 +4,10 @@ import {
   PasswordInput,
 } from '@krgaa/react-developer-burger-ui-components';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+
+import { resetPassword } from '../../utils/api.js';
+import { PASSWORD_RESET_FLAG } from '../../utils/const.js';
 
 import styles from '../auth.module.css';
 
@@ -12,8 +15,35 @@ export function ResetPasswordPage() {
   const [password, setPassword] = useState('');
   const [token, setToken] = useState('');
 
-  function handleSubmit(event) {
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  async function handleSubmit(event) {
     event.preventDefault();
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const result = await resetPassword({ password, token });
+
+      if (!result.success) {
+        throw new Error(result.message || 'Не удалось сбросить пароль');
+      }
+
+      localStorage.removeItem(PASSWORD_RESET_FLAG);
+
+      navigate('/login', { replace: true });
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (localStorage.getItem(PASSWORD_RESET_FLAG) !== 'true') {
+    return <Navigate to="/forgot-password" replace />;
   }
 
   return (
@@ -37,12 +67,14 @@ export function ResetPasswordPage() {
             onChange={(event) => setToken(event.target.value)}
           />
 
-          <Button htmlType="submit" type="primary" size="medium">
-            Сохранить
+          <Button htmlType="submit" type="primary" size="medium" disabled={loading}>
+            {loading ? 'Сохраняем...' : 'Сохранить'}
           </Button>
+
+          {error && <p role="alert">{error}</p>}
         </form>
 
-        <div className={styles.links}>
+        <div className={`${styles.links} mt-20`}>
           <p className="text text_type_main-default text_color_inactive">
             Вспомнили пароль?
             <Link to="/login" className={`${styles.link} ml-2`}>
