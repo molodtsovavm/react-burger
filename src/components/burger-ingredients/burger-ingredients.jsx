@@ -1,16 +1,11 @@
 import { Counter, CurrencyIcon, Tab } from '@krgaa/react-developer-burger-ui-components';
 import { useState, useRef } from 'react';
 import { useDrag } from 'react-dnd';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { Link, useLocation } from 'react-router-dom';
 
 import { selectIngredientCounts } from '../../services/burger-constructor/slice.js';
 import { selectIngredients } from '../../services/ingredients/slice.js';
-import {
-  selectSelectedIngredient,
-  setSelectedIngredient,
-} from '../../services/selected-ingredient/slice.js';
-import { IngredientDetails } from '../ingredient-details/ingredient-details.jsx';
-import Modal from '../modal/modal.jsx';
 
 import styles from './burger-ingredients.module.css';
 
@@ -54,8 +49,7 @@ export const BurgerIngredients = () => {
       ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  const dispatch = useDispatch();
-  const selectedIngredient = useSelector(selectSelectedIngredient);
+  const location = useLocation();
 
   function handleIngredientsScroll() {
     const сatalog = сatalogRef.current;
@@ -133,35 +127,28 @@ export const BurgerIngredients = () => {
                   {ingredientCounts[ingredient._id] > 0 && (
                     <Counter count={ingredientCounts[ingredient._id]} size="default" />
                   )}
-                  <button
-                    type="button"
-                    className={styles.card_button}
-                    onClick={() => dispatch(setSelectedIngredient(ingredient))}
+                  <Link
+                    to={`/ingredients/${ingredient._id}`}
+                    state={{ backgroundLocation: location }}
+                    className={styles.card_link}
                   >
                     <img src={ingredient.image} alt={ingredient.name} />
+
                     <div className={`${styles.price} mt-1 mb-1`}>
                       <span className="text text_type_digits-default">
                         {ingredient.price}
                       </span>
                       <CurrencyIcon type="primary" />
                     </div>
+
                     <p className="text text_type_main-default">{ingredient.name}</p>
-                  </button>
+                  </Link>
                 </DraggableIngredient>
               ))}
             </ul>
           </section>
         ))}
       </section>
-
-      {selectedIngredient && (
-        <Modal
-          title="Детали ингредиента"
-          onClose={() => dispatch(setSelectedIngredient(null))}
-        >
-          <IngredientDetails ingredient={selectedIngredient} />
-        </Modal>
-      )}
     </section>
   );
 };

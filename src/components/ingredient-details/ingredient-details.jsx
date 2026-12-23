@@ -1,6 +1,35 @@
+import { useSelector } from 'react-redux';
+import { useParams } from 'react-router-dom';
+
+import {
+  selectIngredients,
+  selectIngredientsLoading,
+  selectIngredientsError,
+} from '../../services/ingredients/slice.js';
+
 import styles from './ingredient-details.module.css';
 
-export function IngredientDetails({ ingredient }) {
+export function IngredientDetails() {
+  const { id } = useParams();
+
+  const ingredients = useSelector(selectIngredients);
+  const loading = useSelector(selectIngredientsLoading);
+  const error = useSelector(selectIngredientsError);
+
+  const ingredient = ingredients.find((item) => item._id === id);
+
+  if (error) {
+    return <p role="alert">{error}</p>;
+  }
+
+  if (loading || !ingredients.length) {
+    return <p>Загрузка...</p>;
+  }
+
+  if (!ingredient) {
+    return <p>Ингредиент не найден</p>;
+  }
+
   const composition = [
     ['Калории, ккал', ingredient.calories],
     ['Белки, г', ingredient.proteins],

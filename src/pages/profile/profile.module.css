@@ -1,0 +1,50 @@
+.page {
+  display: flex;
+  gap: 60px;
+  width: 100%;
+  max-width: 1240px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.sidebar {
+  width: 320px;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  padding: 0;
+  color: var(--text-inactive-color);
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.active {
+  color: var(--text-primary-color);
+}
+
+.description {
+  color: var(--text-inactive-color);
+  opacity: 0.4;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
