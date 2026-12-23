@@ -89,3 +89,12 @@ export function resetPassword({ password, token }) {
     body: JSON.stringify({ password, token }),
   });
 }
+
+export function getUser() {
+  return fetchWithRefresh('/api/auth/user', {
+    method: 'GET',
+    headers: {
+      authorization: localStorage.getItem('accessToken'),
+    },
+  });
+}

@@ -6,6 +6,7 @@ import {
 } from '@krgaa/react-developer-burger-ui-components';
 import { useDrop, useDrag } from 'react-dnd';
 import { useDispatch, useSelector } from 'react-redux';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import {
   addBun,
@@ -24,6 +25,7 @@ import {
   selectOrderLoading,
 } from '../../services/order/slice.js';
 import { sendOrder } from '../../services/order/thunk.js';
+import { selectUser, selectIsAuthChecked } from '../../services/user/slice.js';
 import Modal from '../modal/modal.jsx';
 import { OrderDetails } from '../order-details/order-details.jsx';
 
@@ -90,11 +92,25 @@ export const BurgerConstructor = () => {
     }),
   });
 
+  const user = useSelector(selectUser);
+  const isAuthChecked = useSelector(selectIsAuthChecked);
+
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const highlightBun = isHover && draggedType === 'bun';
   const highlightIngredients = isHover && draggedType && draggedType !== 'bun';
 
   function handleOrderClick() {
-    if (!bun || loading) return;
+    if (!bun || loading || !isAuthChecked) return;
+
+    if (!user) {
+      navigate('/login', {
+        state: { from: location },
+      });
+
+      return;
+    }
 
     const ingredientIds = [
       bun._id,
@@ -172,7 +188,7 @@ export const BurgerConstructor = () => {
           htmlType="button"
           extraClass={'ml-10'}
           onClick={handleOrderClick}
-          disabled={!bun || loading}
+          disabled={!bun || loading || !isAuthChecked}
         >
           {loading ? 'Оформляем заказ…' : 'Оформить заказ'}
         </Button>

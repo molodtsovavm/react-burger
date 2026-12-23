@@ -9,9 +9,17 @@ export const userSlice = createSlice({
     user: null,
     loading: false,
     error: null,
+    isAuthChecked: false,
   },
 
-  reducers: {},
+  reducers: {
+    setIsAuthChecked: (state, action) => {
+      state.isAuthChecked = action.payload;
+    },
+    setUser: (state, action) => {
+      state.user = action.payload;
+    },
+  },
 
   extraReducers: (builder) => {
     builder
@@ -22,6 +30,7 @@ export const userSlice = createSlice({
       .addCase(register.fulfilled, (state, action) => {
         state.loading = false;
         state.user = action.payload;
+        state.isAuthChecked = true;
       })
       .addCase(register.rejected, (state, action) => {
         state.loading = false;
@@ -34,6 +43,7 @@ export const userSlice = createSlice({
       .addCase(login.fulfilled, (state, action) => {
         state.loading = false;
         state.user = action.payload;
+        state.isAuthChecked = true;
       })
       .addCase(login.rejected, (state, action) => {
         state.loading = false;
@@ -58,7 +68,10 @@ export const userSlice = createSlice({
     selectUser: (state) => state.user,
     selectUserLoading: (state) => state.loading,
     selectUserError: (state) => state.error,
+    selectIsAuthChecked: (state) => state.isAuthChecked,
   },
 });
 
-export const { selectUser, selectUserLoading, selectUserError } = userSlice.selectors;
+export const { setIsAuthChecked, setUser } = userSlice.actions;
+export const { selectUser, selectUserLoading, selectUserError, selectIsAuthChecked } =
+  userSlice.selectors;

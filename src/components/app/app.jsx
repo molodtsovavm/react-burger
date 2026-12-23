@@ -16,8 +16,10 @@ import { ProfilePage } from '../../pages/profile/profile-page.jsx';
 import { RegisterPage } from '../../pages/register-page/register-page.jsx';
 import { ResetPasswordPage } from '../../pages/reset-password-page/reset-password-page.jsx';
 import { fetchIngredients } from '../../services/ingredients/thunk.js';
+import { checkUserAuth } from '../../services/user/thunk.js';
 import { IngredientDetails } from '../ingredient-details/ingredient-details.jsx';
 import Modal from '../modal/modal.jsx';
+import { ProtectedRoute } from '../protected-route/protected-route.jsx';
 
 import styles from './app.module.css';
 
@@ -30,6 +32,7 @@ export const App = () => {
 
   useEffect(() => {
     dispatch(fetchIngredients());
+    dispatch(checkUserAuth());
   }, [dispatch]);
 
   function onDismiss() {
@@ -44,19 +47,32 @@ export const App = () => {
 
         <Route path="/ingredients/:id" element={<IngredientPage />} />
 
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
+        <Route
+          path="/login"
+          element={<ProtectedRoute onlyUnAuth component={<LoginPage />} />}
+        />
 
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route
+          path="/register"
+          element={<ProtectedRoute onlyUnAuth component={<RegisterPage />} />}
+        />
 
-        <Route path="/profile" element={<ProfilePage />}>
+        <Route
+          path="/forgot-password"
+          element={<ProtectedRoute onlyUnAuth component={<ForgotPasswordPage />} />}
+        />
+
+        <Route
+          path="/reset-password"
+          element={<ProtectedRoute onlyUnAuth component={<ResetPasswordPage />} />}
+        />
+
+        <Route path="/profile" element={<ProtectedRoute component={<ProfilePage />} />}>
           <Route index element={<ProfileForm />} />
           <Route path="orders" element={<ProfileOrderPage />} />
         </Route>
 
         <Route path="/feed" element={<FeedPage />} />
-
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
 
