@@ -34,3 +34,9 @@ export const checkUserAuth = createAsyncThunk(
     }
   }
 );
+
+export const updateUser = createAsyncThunk('user/updateUser', async (data) => {
+  const result = await api.updateUser(data);
+
+  return result.user;
+});

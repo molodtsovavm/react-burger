@@ -98,3 +98,14 @@ export function getUser() {
     },
   });
 }
+
+export function updateUser({ name, email, password }) {
+  return fetchWithRefresh('/api/auth/user', {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      authorization: localStorage.getItem('accessToken'),
+    },
+    body: JSON.stringify({ name, email, password }),
+  });
+}
