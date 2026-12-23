@@ -4,7 +4,7 @@ import {
   ProfileIcon,
   Logo,
 } from '@krgaa/react-developer-burger-ui-components';
-import { NavLink, useMatch } from 'react-router-dom';
+import { Link, NavLink, useMatch } from 'react-router-dom';
 
 import styles from './app-header.module.css';
 
@@ -46,9 +46,9 @@ export const AppHeader = () => {
           </NavLink>
         </div>
 
-        <div className={styles.logo}>
+        <Link to="/" className={styles.logo} aria-label="На главную">
           <Logo />
-        </div>
+        </Link>
 
         <NavLink
           to="/profile"

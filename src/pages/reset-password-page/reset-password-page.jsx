@@ -6,14 +6,18 @@ import {
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 
+import { useForm } from '@hooks/useForm.jsx';
+
 import { resetPassword } from '../../utils/api.js';
 import { PASSWORD_RESET_FLAG } from '../../utils/const.js';
 
 import styles from '../auth.module.css';
 
 export function ResetPasswordPage() {
-  const [password, setPassword] = useState('');
-  const [token, setToken] = useState('');
+  const { values, handleChange } = useForm({
+    password: '',
+    token: '',
+  });
 
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
@@ -26,7 +30,7 @@ export function ResetPasswordPage() {
     setError(null);
 
     try {
-      const result = await resetPassword({ password, token });
+      const result = await resetPassword(values);
 
       if (!result.success) {
         throw new Error(result.message || 'Не удалось сбросить пароль');
@@ -55,16 +59,16 @@ export function ResetPasswordPage() {
           <PasswordInput
             name="password"
             placeholder="Введите новый пароль"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            value={values.password}
+            onChange={handleChange}
           />
 
           <Input
             type="text"
             name="token"
             placeholder="Введите код из письма"
-            value={token}
-            onChange={(event) => setToken(event.target.value)}
+            value={values.token}
+            onChange={handleChange}
           />
 
           <Button htmlType="submit" type="primary" size="medium" disabled={loading}>

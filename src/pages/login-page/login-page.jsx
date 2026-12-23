@@ -3,9 +3,10 @@ import {
   EmailInput,
   PasswordInput,
 } from '@krgaa/react-developer-burger-ui-components';
-import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
+
+import { useForm } from '@hooks/useForm.jsx';
 
 import { selectUserLoading, selectUserError } from '../../services/user/slice.js';
 import { login } from '../../services/user/thunk.js';
@@ -13,8 +14,10 @@ import { login } from '../../services/user/thunk.js';
 import styles from '../auth.module.css';
 
 export function LoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const { values, handleChange } = useForm({
+    email: '',
+    password: '',
+  });
 
   const dispatch = useDispatch();
   const loading = useSelector(selectUserLoading);
@@ -23,7 +26,7 @@ export function LoginPage() {
   function handleSubmit(event) {
     event.preventDefault();
 
-    dispatch(login({ email, password }));
+    dispatch(login(values));
   }
 
   return (
@@ -32,16 +35,12 @@ export function LoginPage() {
         <h1 className="text text_type_main-medium mb-6">Вход</h1>
 
         <form className={styles.form} onSubmit={handleSubmit}>
-          <EmailInput
-            name="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
+          <EmailInput name="email" value={values.email} onChange={handleChange} />
 
           <PasswordInput
             name="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            value={values.password}
+            onChange={handleChange}
           />
 
           <Button htmlType="submit" type="primary" size="medium" disabled={loading}>

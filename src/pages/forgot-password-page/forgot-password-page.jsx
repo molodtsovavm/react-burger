@@ -2,13 +2,17 @@ import { Button, EmailInput } from '@krgaa/react-developer-burger-ui-components'
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
+import { useForm } from '@hooks/useForm.jsx';
+
 import { forgotPassword } from '../../utils/api.js';
 import { PASSWORD_RESET_FLAG } from '../../utils/const.js';
 
 import styles from '../auth.module.css';
 
 export function ForgotPasswordPage() {
-  const [email, setEmail] = useState('');
+  const { values, handleChange } = useForm({
+    email: '',
+  });
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
@@ -21,7 +25,7 @@ export function ForgotPasswordPage() {
     localStorage.removeItem(PASSWORD_RESET_FLAG);
 
     try {
-      const result = await forgotPassword(email);
+      const result = await forgotPassword(values.email);
 
       if (!result.success) {
         throw new Error(result.message || 'Не удалось восстановить пароль');
@@ -46,8 +50,8 @@ export function ForgotPasswordPage() {
           <EmailInput
             name="email"
             placeholder="Укажите e-mail"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            value={values.email}
+            onChange={handleChange}
           />
 
           <Button htmlType="submit" type="primary" size="medium" disabled={loading}>

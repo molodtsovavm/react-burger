@@ -1,6 +1,8 @@
 import { Button, Input } from '@krgaa/react-developer-burger-ui-components';
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+
+import { useForm } from '@hooks/useForm.jsx';
 
 import { selectUser, selectUserLoading } from '../../services/user/slice.js';
 import { updateUser } from '../../services/user/thunk.js';
@@ -12,30 +14,36 @@ export function ProfileForm() {
   const user = useSelector(selectUser);
   const loading = useSelector(selectUserLoading);
 
-  const [name, setName] = useState(user.name);
-  const [email, setEmail] = useState(user.email);
-  const [password, setPassword] = useState('');
+  const { values, handleChange, setValues } = useForm({
+    name: user.name,
+    email: user.email,
+    password: '',
+  });
 
-  const userChanged = name !== user.name || email !== user.email || password !== '';
+  const userChanged =
+    values.name !== user.name || values.email !== user.email || values.password !== '';
 
   useEffect(() => {
-    setName(user.name);
-    setEmail(user.email);
-    setPassword('');
-  }, [user]);
+    setValues({
+      name: user.name,
+      email: user.email,
+      password: '',
+    });
+  }, [user, setValues]);
 
   function handleCancel() {
-    setName(user.name);
-    setEmail(user.email);
-    setPassword('');
+    setValues({
+      name: user.name,
+      email: user.email,
+      password: '',
+    });
   }
-
   function handleSubmit(event) {
     event.preventDefault();
 
     if (!userChanged || loading) return;
 
-    dispatch(updateUser({ name, email, password }));
+    dispatch(updateUser(values));
   }
 
   return (
@@ -45,8 +53,8 @@ export function ProfileForm() {
         name="name"
         placeholder="Имя"
         icon="EditIcon"
-        value={name}
-        onChange={(event) => setName(event.target.value)}
+        value={values.name}
+        onChange={(event) => handleChange(event)}
       />
 
       <Input
@@ -54,8 +62,8 @@ export function ProfileForm() {
         name="email"
         placeholder="Логин"
         icon="EditIcon"
-        value={email}
-        onChange={(event) => setEmail(event.target.value)}
+        value={values.email}
+        onChange={(event) => handleChange(event)}
       />
 
       <Input
@@ -64,8 +72,8 @@ export function ProfileForm() {
         placeholder="Пароль"
         icon="EditIcon"
         autoComplete="new-password"
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
+        value={values.password}
+        onChange={(event) => handleChange(event)}
       />
 
       {userChanged && (
