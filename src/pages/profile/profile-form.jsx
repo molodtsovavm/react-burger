@@ -63,6 +63,7 @@ export function ProfileForm() {
         name="password"
         placeholder="Пароль"
         icon="EditIcon"
+        autoComplete="new-password"
         value={password}
         onChange={(event) => setPassword(event.target.value)}
       />
